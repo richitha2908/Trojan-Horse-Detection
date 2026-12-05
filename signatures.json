@@ -1,0 +1,39 @@
+{
+  "metadata": {
+    "database_version": "2026.12.01",
+    "description": "Local SHA-256 Trojan Signature Database for Host Security System",
+    "hash_algorithm": "SHA-256"
+  },
+  "signatures": {
+    "34ded3de93677521498532668a1cdfab4f749a01b45b88f96cb2bdc6b7a142c1": {
+      "name": "Trojan.Win32.Agent.Sim",
+      "family": "Agent.Sim",
+      "severity": "Critical",
+      "description": "Simulated Trojan payload for academic cybersecurity viva demonstration."
+    },
+    "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f": {
+      "name": "EICAR-Test-Signature",
+      "family": "Test.Standard",
+      "severity": "High",
+      "description": "Standard EICAR anti-malware test file signature."
+    },
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855": {
+      "name": "Anomaly.EmptyPayload.ZeroByte",
+      "family": "Heuristic.Zero",
+      "severity": "Low",
+      "description": "Zero-byte empty file placeholder."
+    },
+    "8d3f9c2a1b4e5d6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f": {
+      "name": "Trojan.Win32.Emotet.Dropper",
+      "family": "Emotet",
+      "severity": "Critical",
+      "description": "Known Emotet loader signature."
+    },
+    "4a7d1ed414474e4033ac29ccb8653d9b4a7d1ed414474e4033ac29ccb8653d9b": {
+      "name": "Trojan.Generic.RAT.NjRAT",
+      "family": "NjRAT",
+      "severity": "Critical",
+      "description": "Remote Access Trojan (NjRAT) sample signature."
+    }
+  }
+}

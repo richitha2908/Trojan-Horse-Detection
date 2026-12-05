@@ -1,0 +1,10 @@
+Trojan Horse Detection & Host Security System - Semester Project Notes
+=======================================================================
+
+Team: Cybersecurity Capstone Group
+Objective: Demonstrate multi-layered static, heuristic, signature, and
+behavioral host-based Trojan Horse detection using Python, Flask, psutil,
+and SQLite.
+
+This is a completely harmless plain-text document used to verify that
+legitimate files receive a "Clean" classification with low risk score.

@@ -1,0 +1,5 @@
+TROJAN-SIM-PAYLOAD-V1::HARMLESS-ACADEMIC-TEST-SIGNATURE-0001
+This is a completely harmless dummy binary/text file created solely for
+semester cybersecurity viva demonstration. Its SHA-256 hash is registered
+in signatures.json as Trojan.Win32.Agent.Sim to demonstrate cryptographic
+hash signature matching and automatic quarantine isolation.

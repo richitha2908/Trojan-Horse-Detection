@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SentinelHost — Trojan Horse Detection &amp; Host Security System</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #0F172A;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .card {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 0.75rem;
+      box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.05), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
+    }
+    .nav-item.active {
+      background-color: #EFF6FF;
+      color: #2563EB;
+      border-right: 3px solid #2563EB;
+      font-weight: 600;
+    }
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex bg-[#F8FAFC] text-[#0F172A]">
+
+  <!-- Left Sidebar -->
+  <aside class="w-64 bg-white border-r border-[#E2E8F0] flex flex-col shrink-0 sticky top-0 h-screen">
+    <!-- Brand -->
+    <div class="px-5 py-5 border-b border-[#E2E8F0] flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-[#2563EB] flex items-center justify-center text-white shadow-sm">
+        <i data-lucide="shield-check" class="w-5 h-5"></i>
+      </div>
+      <div>
+        <h1 class="text-base font-bold tracking-tight text-[#0F172A]">SentinelHost</h1>
+        <p class="text-xs text-slate-500">Trojan Detection Suite</p>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="flex-1 py-4 space-y-1">
+      <button onclick="switchTab('overview')" id="nav-overview"
+        class="nav-item active w-full flex items-center gap-3 px-5 py-3 text-sm text-slate-600 hover:bg-slate-50 transition text-left">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+        <span>Overview Dashboard</span>
+      </button>
+
+      <button onclick="switchTab('scanner')" id="nav-scanner"
+        class="nav-item w-full flex items-center gap-3 px-5 py-3 text-sm text-slate-600 hover:bg-slate-50 transition text-left">
+        <i data-lucide="scan-search" class="w-4 h-4"></i>
+        <span>File &amp; Folder Scanner</span>
+      </button>
+
+      <button onclick="switchTab('monitor')" id="nav-monitor"
+        class="nav-item w-full flex items-center gap-3 px-5 py-3 text-sm text-slate-600 hover:bg-slate-50 transition text-left">
+        <i data-lucide="activity" class="w-4 h-4"></i>
+        <span>Live Process &amp; Network</span>
+      </button>
+
+      <button onclick="switchTab('quarantine')" id="nav-quarantine"
+        class="nav-item w-full flex items-center gap-3 px-5 py-3 text-sm text-slate-600 hover:bg-slate-50 transition text-left">
+        <i data-lucide="lock" class="w-4 h-4"></i>
+        <span class="flex-1">Quarantine Vault</span>
+        <span id="sidebar-quarantine-badge" class="px-2 py-0.5 text-xs font-semibold rounded-full bg-red-50 text-[#EF4444] border border-red-200">0</span>
+      </button>
+
+      <button onclick="switchTab('demo')" id="nav-demo"
+        class="nav-item w-full flex items-center gap-3 px-5 py-3 text-sm text-slate-600 hover:bg-slate-50 transition text-left">
+        <i data-lucide="flask-conical" class="w-4 h-4"></i>
+        <span>Viva Demo Lab</span>
+      </button>
+    </nav>
+
+    <!-- System Status Footer -->
+    <div class="p-4 border-t border-[#E2E8F0] bg-slate-50/70">
+      <div class="flex items-center gap-2 text-xs font-medium text-slate-700">
+        <span class="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
+        <span>Real-Time Engine Active</span>
+      </div>
+      <p class="text-[11px] text-slate-500 mt-1">Multi-Layer: SHA-256 + Entropy + Heuristics + psutil</p>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Header -->
+    <header class="bg-white border-b border-[#E2E8F0] px-6 py-4 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-20">
+      <div>
+        <h2 id="page-title" class="text-lg font-bold text-[#0F172A]">Overview Dashboard</h2>
+        <p id="page-subtitle" class="text-xs text-slate-500">Host-based Trojan detection, telemetry, and audit reporting</p>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button onclick="runOneClickDemo()"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-medium shadow-sm transition">
+          <i data-lucide="play" class="w-4 h-4"></i>
+          <span>One-Click Scan Demo Samples</span>
+        </button>
+
+        <a href="/api/export-report"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-[#E2E8F0] text-sm font-medium shadow-sm transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Download CSV Report</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2"></div>
+
+    <!-- Main Workspace -->
+    <main class="p-6 space-y-6 flex-1">
+
+      <!-- ==================== TAB 1: OVERVIEW DASHBOARD ==================== -->
+      <section id="tab-overview" class="tab-panel active space-y-6">
+        <!-- KPI Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="card p-5 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Scanned</p>
+              <p id="kpi-total" class="text-2xl font-bold text-[#0F172A] mt-1">0</p>
+              <p class="text-xs text-slate-400 mt-1">Files analyzed</p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-blue-50 text-[#2563EB] flex items-center justify-center">
+              <i data-lucide="file-search" class="w-5 h-5"></i>
+            </div>
+          </div>
+
+          <div class="card p-5 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Clean Files</p>
+              <p id="kpi-clean" class="text-2xl font-bold text-[#10B981] mt-1">0</p>
+              <p class="text-xs text-slate-400 mt-1">Verified safe</p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-[#10B981] flex items-center justify-center">
+              <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+            </div>
+          </div>
+
+          <div class="card p-5 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Suspicious Alerts</p>
+              <p id="kpi-suspicious" class="text-2xl font-bold text-[#F59E0B] mt-1">0</p>
+              <p class="text-xs text-slate-400 mt-1">Heuristic / Pattern flags</p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-amber-50 text-[#F59E0B] flex items-center justify-center">
+              <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+            </div>
+          </div>
+
+          <div class="card p-5 flex items-center justify-between">
+            <div>
+              <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Trojans Quarantined</p>
+              <p id="kpi-trojan" class="text-2xl font-bold text-[#EF4444] mt-1">0</p>
+              <p class="text-xs text-slate-400 mt-1">Isolated in vault</p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-red-50 text-[#EF4444] flex items-center justify-center">
+              <i data-lucide="shield-alert" class="w-5 h-5"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="card p-5">
+            <h3 class="text-sm font-semibold text-[#0F172A] mb-1">Threat Classification</h3>
+            <p class="text-xs text-slate-500 mb-4">Distribution across all scanned artifacts</p>
+            <div class="h-56 flex items-center justify-center">
+              <canvas id="threatDoughnutChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card p-5 lg:col-span-2">
+            <h3 class="text-sm font-semibold text-[#0F172A] mb-1">Recent File Risk Scores (0–100)</h3>
+            <p class="text-xs text-slate-500 mb-4">Latest 10 scanned files and their computed multi-layer threat scores</p>
+            <div class="h-56">
+              <canvas id="riskBarChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Searchable Scan History Table -->
+        <div class="card overflow-hidden">
+          <div class="p-5 border-b border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-semibold text-[#0F172A]">Scan History &amp; Audit Log</h3>
+              <p class="text-xs text-slate-500">Persisted in SQLite (<code class="text-xs bg-slate-100 px-1 py-0.5 rounded">security_logs.db</code>)</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+                <input id="history-search" type="text" placeholder="Search filename, SHA-256, reason..."
+                  oninput="loadHistory()"
+                  class="pl-9 pr-3 py-1.5 text-sm border border-[#E2E8F0] rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-[#2563EB] w-64" />
+              </div>
+              <select id="history-status-filter" onchange="loadHistory()"
+                class="px-3 py-1.5 text-sm border border-[#E2E8F0] rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-[#2563EB]">
+                <option value="">All Statuses</option>
+                <option value="Clean">Clean</option>
+                <option value="Suspicious">Suspicious</option>
+                <option value="Trojan Detected">Trojan Detected</option>
+              </select>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-[#E2E8F0] text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                  <th class="px-5 py-3">Timestamp</th>
+                  <th class="px-5 py-3">Filename</th>
+                  <th class="px-5 py-3">SHA-256</th>
+                  <th class="px-5 py-3">Entropy</th>
+                  <th class="px-5 py-3">Risk Score</th>
+                  <th class="px-5 py-3">Status</th>
+                  <th class="px-5 py-3">Detection Findings</th>
+                </tr>
+              </thead>
+              <tbody id="history-table-body" class="divide-y divide-[#E2E8F0] text-sm">
+                <tr>
+                  <td colspan="7" class="px-5 py-8 text-center text-slate-400">No scans recorded yet. Run a scan or click "One-Click Scan Demo Samples".</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: FILE & FOLDER SCANNER ==================== -->
+      <section id="tab-scanner" class="tab-panel space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Upload File Card -->
+          <div class="card p-6 space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-lg bg-blue-50 text-[#2563EB] flex items-center justify-center">
+                <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-semibold text-[#0F172A]">Upload &amp; Scan Files</h3>
+                <p class="text-xs text-slate-500">Multi-layer SHA-256, Entropy, Heuristic &amp; Static Pattern analysis</p>
+              </div>
+            </div>
+
+            <label id="drop-zone"
+              class="flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-[#2563EB] rounded-xl p-8 cursor-pointer bg-slate-50/50 hover:bg-blue-50/30 transition text-center">
+              <i data-lucide="file-up" class="w-8 h-8 text-[#2563EB] mb-2"></i>
+              <p class="text-sm font-medium text-slate-700">Click to select files or drag &amp; drop here</p>
+              <p class="text-xs text-slate-400 mt-1">Supports any file type up to 50 MB</p>
+              <input id="file-upload-input" type="file" multiple class="hidden" onchange="handleFileSelection(this.files)" />
+            </label>
+
+            <div id="selected-files-list" class="text-xs text-slate-600 hidden"></div>
+
+            <button onclick="scanUploadedFiles()"
+              class="w-full py-2.5 px-4 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-medium transition flex items-center justify-center gap-2">
+              <i data-lucide="shield" class="w-4 h-4"></i>
+              <span>Scan Uploaded File(s)</span>
+            </button>
+          </div>
+
+          <!-- Directory Scan Card -->
+          <div class="card p-6 space-y-4 flex flex-col justify-between">
+            <div class="space-y-4">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-blue-50 text-[#2563EB] flex items-center justify-center">
+                  <i data-lucide="folder-search" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 class="text-sm font-semibold text-[#0F172A]">Local Directory Scanner</h3>
+                  <p class="text-xs text-slate-500">Recursively scan a local folder and auto-quarantine Trojans</p>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1.5">Directory Path</label>
+                <input id="directory-path-input" type="text" value="demo_samples"
+                  placeholder="e.g., demo_samples or C:\Users\..."
+                  class="w-full px-3.5 py-2.5 text-sm border border-[#E2E8F0] rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-[#2563EB]" />
+                <p class="text-[11px] text-slate-400 mt-1.5">Tip: Use <code class="bg-slate-100 px-1 rounded">demo_samples</code> or any absolute folder path on your system.</p>
+              </div>
+            </div>
+
+            <button onclick="scanDirectory()"
+              class="w-full py-2.5 px-4 rounded-lg bg-[#0F172A] hover:bg-slate-800 text-white text-sm font-medium transition flex items-center justify-center gap-2">
+              <i data-lucide="folder-check" class="w-4 h-4"></i>
+              <span>Scan Directory</span>
+            </button>
+          </div>
+
+          <!-- URL / Link Scanner Card -->
+          <div class="card p-6 space-y-4 flex flex-col justify-between">
+            <div class="space-y-4">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-lg bg-blue-50 text-[#2563EB] flex items-center justify-center">
+                  <i data-lucide="link" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 class="text-sm font-semibold text-[#0F172A]">URL / Link Scanner</h3>
+                  <p class="text-xs text-slate-500">Fetch remote file or webpage from a link &amp; scan</p>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1.5">Target URL / Link</label>
+                <input id="url-scan-input" type="url"
+                  placeholder="https://example.com/file.exe"
+                  class="w-full px-3.5 py-2.5 text-sm border border-[#E2E8F0] rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-[#2563EB]" />
+                <p class="text-[11px] text-slate-400 mt-1.5">Downloads up to 20 MB safely in memory, checks SHA-256, entropy &amp; patterns.</p>
+              </div>
+            </div>
+
+            <button id="url-scan-btn" onclick="scanUrl()"
+              class="w-full py-2.5 px-4 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-medium transition flex items-center justify-center gap-2">
+              <i data-lucide="globe" class="w-4 h-4"></i>
+              <span>Scan URL / Link</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Scanner Output -->
+        <div class="card overflow-hidden">
+          <div class="p-5 border-b border-[#E2E8F0] flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-semibold text-[#0F172A]">Scan Results</h3>
+              <p class="text-xs text-slate-500">Detailed breakdown of the most recent file/directory scan</p>
+            </div>
+            <span id="scanner-result-count" class="text-xs font-medium text-slate-500">Waiting for scan...</span>
+          </div>
+          <div id="scanner-results-container" class="p-5 space-y-3">
+            <p class="text-sm text-slate-400 text-center py-6">Upload a file or scan a directory to view multi-layer detection results.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: LIVE PROCESS & NETWORK MONITOR ==================== -->
+      <section id="tab-monitor" class="tab-panel space-y-6">
+        <!-- Controls & Telemetry KPIs -->
+        <div class="card p-5 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-blue-50 text-[#2563EB] flex items-center justify-center">
+              <i data-lucide="cpu" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-semibold text-[#0F172A]">Real-Time Host Telemetry (<code class="text-xs bg-slate-100 px-1 rounded">psutil</code>)</h3>
+              <p class="text-xs text-slate-500">Last updated: <span id="monitor-last-updated">--</span></p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-4">
+            <label class="inline-flex items-center gap-2 cursor-pointer text-sm text-slate-700">
+              <input id="auto-refresh-toggle" type="checkbox" checked onchange="toggleAutoRefresh()"
+                class="w-4 h-4 accent-[#2563EB] rounded" />
+              <span>Auto-Refresh (5s)</span>
+            </label>
+            <button onclick="loadSystemMonitor()"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#E2E8F0] bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>Refresh Now</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- CPU / RAM / Summary Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-5">
+          <div class="card p-5">
+            <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+              <span>CPU UTILIZATION</span>
+              <span id="cpu-cores" class="text-slate-400">-- cores</span>
+            </div>
+            <p id="cpu-percent" class="text-2xl font-bold text-[#0F172A] mt-2">0%</p>
+            <div class="w-full bg-slate-100 rounded-full h-2 mt-3 overflow-hidden">
+              <div id="cpu-bar" class="bg-[#2563EB] h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="card p-5">
+            <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+              <span>MEMORY (RAM)</span>
+              <span id="ram-detail" class="text-slate-400">-- / -- GB</span>
+            </div>
+            <p id="ram-percent" class="text-2xl font-bold text-[#0F172A] mt-2">0%</p>
+            <div class="w-full bg-slate-100 rounded-full h-2 mt-3 overflow-hidden">
+              <div id="ram-bar" class="bg-[#10B981] h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="card p-5">
+            <p class="text-xs font-medium text-slate-500">RUNNING PROCESSES</p>
+            <p id="proc-total" class="text-2xl font-bold text-[#0F172A] mt-2">0</p>
+            <p class="text-xs mt-2">
+              <span id="proc-flagged" class="font-semibold text-[#F59E0B]">0</span>
+              <span class="text-slate-400"> behavioral warnings</span>
+            </p>
+          </div>
+
+          <div class="card p-5">
+            <p class="text-xs font-medium text-slate-500">ACTIVE CONNECTIONS</p>
+            <p id="conn-total" class="text-2xl font-bold text-[#0F172A] mt-2">0</p>
+            <p class="text-xs mt-2">
+              <span id="conn-flagged" class="font-semibold text-[#EF4444]">0</span>
+              <span class="text-slate-400"> suspicious ports</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Processes Table -->
+        <div class="card overflow-hidden">
+          <div class="p-5 border-b border-[#E2E8F0]">
+            <h3 class="text-sm font-semibold text-[#0F172A]">Running Processes &amp; Behavioral Inspection</h3>
+            <p class="text-xs text-slate-500">Flags processes executing from Temp/Downloads folders or using suspicious Trojan C2 ports</p>
+          </div>
+          <div class="overflow-x-auto max-h-96 overflow-y-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="sticky top-0 bg-slate-50 border-b border-[#E2E8F0] text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                <tr>
+                  <th class="px-5 py-3">PID</th>
+                  <th class="px-5 py-3">Process Name</th>
+                  <th class="px-5 py-3">CPU %</th>
+                  <th class="px-5 py-3">RAM %</th>
+                  <th class="px-5 py-3">Executable Path</th>
+                  <th class="px-5 py-3">Behavioral Status</th>
+                </tr>
+              </thead>
+              <tbody id="processes-table-body" class="divide-y divide-[#E2E8F0] text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Network Connections Table -->
+        <div class="card overflow-hidden">
+          <div class="p-5 border-b border-[#E2E8F0]">
+            <h3 class="text-sm font-semibold text-[#0F172A]">Active Network Connections (ESTABLISHED / LISTEN)</h3>
+            <p class="text-xs text-slate-500">Live socket telemetry monitoring outbound C2 or backdoor ports</p>
+          </div>
+          <div class="overflow-x-auto max-h-80 overflow-y-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="sticky top-0 bg-slate-50 border-b border-[#E2E8F0] text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                <tr>
+                  <th class="px-5 py-3">PID</th>
+                  <th class="px-5 py-3">Process</th>
+                  <th class="px-5 py-3">Local Address</th>
+                  <th class="px-5 py-3">Remote Address</th>
+                  <th class="px-5 py-3">State</th>
+                  <th class="px-5 py-3">Alert</th>
+                </tr>
+              </thead>
+              <tbody id="connections-table-body" class="divide-y divide-[#E2E8F0] text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: QUARANTINE VAULT ==================== -->
+      <section id="tab-quarantine" class="tab-panel space-y-6">
+        <div class="card p-5 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-red-50 text-[#EF4444] flex items-center justify-center">
+              <i data-lucide="shield-ban" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-semibold text-[#0F172A]">Quarantine Vault</h3>
+              <p class="text-xs text-slate-500">Detected Trojans are isolated in <code class="bg-slate-100 px-1 rounded">quarantine/</code> with a <code class="bg-slate-100 px-1 rounded">.quarantined</code> extension so they cannot execute.</p>
+            </div>
+          </div>
+          <button onclick="loadQuarantine()"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#E2E8F0] bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>Refresh Vault</span>
+          </button>
+        </div>
+
+        <div class="card overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-[#E2E8F0] text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+                  <th class="px-5 py-3">Original Filename</th>
+                  <th class="px-5 py-3">SHA-256 Hash</th>
+                  <th class="px-5 py-3">Risk</th>
+                  <th class="px-5 py-3">Threat Reason</th>
+                  <th class="px-5 py-3">Quarantined At</th>
+                  <th class="px-5 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="quarantine-table-body" class="divide-y divide-[#E2E8F0] text-sm">
+                <tr>
+                  <td colspan="6" class="px-5 py-8 text-center text-slate-400">Quarantine Vault is currently empty.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: VIVA DEMO LAB ==================== -->
+      <section id="tab-demo" class="tab-panel space-y-6">
+        <div class="card p-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-[#2563EB] border border-blue-200 mb-2">
+                <i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i>
+                <span>Semester Viva Presentation Lab</span>
+              </span>
+              <h3 class="text-base font-bold text-[#0F172A]">Built-in Harmless Test Samples (<code class="text-sm bg-slate-100 px-1.5 py-0.5 rounded">demo_samples/</code>)</h3>
+              <p class="text-xs text-slate-500 mt-1">Demonstrate all 4 detection layers live in front of examiners with zero risk to the host machine.</p>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <button onclick="resetDemoSamples()"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-[#E2E8F0] bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium transition">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                <span>Reset Demo Samples</span>
+              </button>
+              <button onclick="runOneClickDemo()"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-white text-sm font-medium shadow-sm transition">
+                <i data-lucide="play" class="w-4 h-4"></i>
+                <span>One-Click Scan Demo Samples</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+            <div class="p-4 rounded-xl border border-[#E2E8F0] bg-slate-50/60">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-[#10B981] bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">Expected: Clean</span>
+                <i data-lucide="file-text" class="w-4 h-4 text-slate-400"></i>
+              </div>
+              <p class="text-sm font-semibold text-[#0F172A]">project_notes.txt</p>
+              <p class="text-xs text-slate-500 mt-1">Normal plain-text document verifying baseline Clean classification.</p>
+            </div>
+
+            <div class="p-4 rounded-xl border border-[#E2E8F0] bg-slate-50/60">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-[#F59E0B] bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">Expected: Suspicious</span>
+                <i data-lucide="file-warning" class="w-4 h-4 text-slate-400"></i>
+              </div>
+              <p class="text-sm font-semibold text-[#0F172A]">semester_fee_receipt.pdf.exe</p>
+              <p class="text-xs text-slate-500 mt-1">Harmless text file with disguised <code class="bg-white px-1 rounded">.pdf.exe</code> double extension.</p>
+            </div>
+
+            <div class="p-4 rounded-xl border border-[#E2E8F0] bg-slate-50/60">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-[#F59E0B] bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">Expected: Suspicious</span>
+                <i data-lucide="file-code" class="w-4 h-4 text-slate-400"></i>
+              </div>
+              <p class="text-sm font-semibold text-[#0F172A]">free_calculator_app.py</p>
+              <p class="text-xs text-slate-500 mt-1">Harmless script with dummy <code class="bg-white px-1 rounded">keylogger</code> &amp; <code class="bg-white px-1 rounded">reverse_shell</code> strings.</p>
+            </div>
+
+            <div class="p-4 rounded-xl border border-[#E2E8F0] bg-slate-50/60">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-[#EF4444] bg-red-50 border border-red-200 px-2 py-0.5 rounded-full">Expected: Trojan</span>
+                <i data-lucide="shield-alert" class="w-4 h-4 text-slate-400"></i>
+              </div>
+              <p class="text-sm font-semibold text-[#0F172A]">trojan_payload_sim.bin</p>
+              <p class="text-xs text-slate-500 mt-1">SHA-256 registered in <code class="bg-white px-1 rounded">signatures.json</code>; triggers Auto-Quarantine.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Demo Scan Results -->
+        <div class="card overflow-hidden">
+          <div class="p-5 border-b border-[#E2E8F0]">
+            <h3 class="text-sm font-semibold text-[#0F172A]">Live Demo Scan Output</h3>
+            <p class="text-xs text-slate-500">Click "One-Click Scan Demo Samples" above to execute and inspect each layer</p>
+          </div>
+          <div id="demo-results-container" class="p-5 space-y-3">
+            <p class="text-sm text-slate-400 text-center py-6">No demo scan executed yet in this session.</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
